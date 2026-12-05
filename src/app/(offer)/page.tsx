@@ -18,11 +18,10 @@ export const metadata: Metadata = {
 export default function StartPage() {
   return (
     <div id="top" style={{ fontFamily: "Barlow, 'Helvetica Neue', Arial, sans-serif", color: "#14203A", background: "#FFFFFF", fontSize: "17px", lineHeight: "1.5" }}>
-    <header style={{ maxWidth: "1120px", margin: "0 auto", boxSizing: "border-box", minHeight: "80px", padding: "16px 24px", display: "flex", gap: "12px", justifyContent: "space-between", alignItems: "center" }}>
+    <header style={{ maxWidth: "1120px", margin: "0 auto", boxSizing: "border-box", padding: "16px 24px 6px", display: "flex", gap: "12px", justifyContent: "space-between", alignItems: "center" }}>
     <span style={{ fontFamily: "'Barlow Condensed', 'Arial Narrow', sans-serif", fontWeight: "700", textTransform: "uppercase", fontSize: "26px", lineHeight: "1", letterSpacing: "0.02em" }}>Clicks on Command</span>
-    <a href="#book" style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", boxSizing: "border-box", background: "#2446D8", color: "#FFFFFF", fontWeight: "700", textDecoration: "none", borderRadius: "8px", fontSize: "15px", lineHeight: "1.2", padding: "11px 16px", minHeight: "44px", whiteSpace: "nowrap" }}>Book a call</a>
     </header>
-    <section style={{ maxWidth: "1120px", margin: "0 auto", padding: "28px 24px 68px", display: "flex", flexWrap: "wrap", gap: "44px 56px", alignItems: "center" }}>
+    <section style={{ maxWidth: "1120px", margin: "0 auto", padding: "14px 24px 68px", display: "flex", flexWrap: "wrap", gap: "44px 56px", alignItems: "center" }}>
     <div style={{ flex: "1.3 1 440px", minWidth: "0", display: "flex", flexDirection: "column", gap: "20px" }}>
     <p style={{ margin: "0", fontFamily: "'Barlow Condensed', 'Arial Narrow', sans-serif", fontWeight: "600", fontSize: "clamp(15px, 4.3vw, 20px)", lineHeight: "1.15", textTransform: "uppercase", letterSpacing: "0.06em", textWrap: "balance", color: "#2446D8" }}>Not your traditional retainer agency.</p>
     <h1 style={{ margin: "0", fontFamily: "'Barlow Condensed', 'Arial Narrow', sans-serif", fontWeight: "700", textTransform: "uppercase", fontSize: "clamp(44px, 6.4vw, 78px)", lineHeight: "0.95", letterSpacing: "0.005em", textWrap: "balance" }}>Pay nothing upfront. We pay up to $1,000 of your ad spend in month 1.</h1>
