@@ -11,9 +11,9 @@ import { useScrolledPast } from "@/lib/useScrolledPast";
 import { useCalendly } from "./CalendlyProvider";
 
 const links = [
-  { href: "/#partner", label: "Partner" },
-  { href: "/#results", label: "Results" },
-  { href: "/#documarketing", label: "DocuMarketing" },
+  { href: "/classic#partner", label: "Partner" },
+  { href: "/classic#results", label: "Results" },
+  { href: "/classic#documarketing", label: "DocuMarketing" },
 ];
 
 export function Navbar() {

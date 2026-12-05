@@ -10,8 +10,8 @@ const DESCRIPTION =
 export const metadata: Metadata = {
   title: { absolute: `${TITLE} · Clicks On Command` },
   description: DESCRIPTION,
-  alternates: { canonical: "/start" },
-  openGraph: { type: "website", url: "/start", title: TITLE, description: DESCRIPTION, siteName: "Clicks On Command" },
+  alternates: { canonical: "/" },
+  openGraph: { type: "website", url: "/", title: TITLE, description: DESCRIPTION, siteName: "Clicks On Command" },
 };
 
 /** Offer landing page: pay nothing upfront, up to $1,000 of month 1 ad spend. */
