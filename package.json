@@ -11,6 +11,8 @@
   },
   "dependencies": {
     "@builder.io/sdk-react-nextjs": "^0.25.2",
+    "@fontsource/barlow": "^5.3.0",
+    "@fontsource/barlow-condensed": "^5.3.0",
     "@vercel/analytics": "^2.0.1",
     "@vercel/speed-insights": "^2.0.0",
     "clsx": "^2.1.1",

@@ -1,0 +1,37 @@
+/* Light theme scope for the offer funnel (/start, /start/time, /start/booked, /privacy). */
+.offer-root {
+  color-scheme: light;
+  background: #ffffff;
+  color: #14203a;
+  min-height: 100vh;
+  min-height: 100dvh;
+  font-feature-settings: normal;
+}
+
+.offer-root ::selection {
+  background: rgba(36, 70, 216, 0.25);
+  color: #14203a;
+}
+
+.offer-root a {
+  color: #2446d8;
+}
+
+.offer-root summary {
+  cursor: pointer;
+}
+
+.offer-root input,
+.offer-root select,
+.offer-root button {
+  font-family: inherit;
+}
+
+.offer-root a:focus-visible,
+.offer-root summary:focus-visible,
+.offer-root input:focus-visible,
+.offer-root select:focus-visible,
+.offer-root button:focus-visible {
+  outline: 3px solid #2446d8;
+  outline-offset: 2px;
+}

@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import {
   syncBeehiivSubscription,
   syncCloseLead,
+  syncKitSubscriber,
 } from "@/lib/optinDestinations";
 
 function isValidEmail(email: string): boolean {
@@ -32,6 +33,14 @@ export async function POST(request: Request) {
       typeof body.phone === "string" ? body.phone.trim().replace(/\s/g, "") : "";
     const phoneCountry =
       typeof body.phoneCountry === "string" ? body.phoneCountry.trim() : "";
+    /** Offer funnel (/start) only: extra qualifying answers. */
+    const funnel = body.funnel === "start" ? "start" : "";
+    const clinicName =
+      typeof body.clinicName === "string"
+        ? body.clinicName.trim().slice(0, 160)
+        : "";
+    const adSpend =
+      typeof body.adSpend === "string" ? body.adSpend.trim().slice(0, 60) : "";
 
     if (
       firstName.length < 1 ||
@@ -56,7 +65,9 @@ export async function POST(request: Request) {
       email,
       phone,
       ...(phoneCountry ? { phoneCountry } : {}),
-      source: "clicks-on-command",
+      ...(clinicName ? { clinicName } : {}),
+      ...(adSpend ? { adSpend } : {}),
+      source: funnel === "start" ? "clicks-on-command-start" : "clicks-on-command",
       submittedAt: new Date().toISOString(),
     };
 
@@ -74,8 +85,16 @@ export async function POST(request: Request) {
         email,
         phone,
         ...(phoneCountry ? { phoneCountry } : {}),
+        ...(clinicName ? { clinicName } : {}),
+        ...(adSpend ? { adSpend } : {}),
+        ...(funnel ? { funnel } : {}),
       }),
-      syncBeehiivSubscription({ firstName, email }),
+      // A call request is not a newsletter signup: the offer funnel skips Beehiiv.
+      funnel === "start"
+        ? Promise.resolve()
+        : syncBeehiivSubscription({ firstName, email }),
+      // Kit is the email list for every opt-in, the offer funnel included.
+      syncKitSubscriber({ firstName, email, ...(funnel ? { funnel } : {}) }),
     ]);
 
     return NextResponse.json({ ok: true });
