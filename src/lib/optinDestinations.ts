@@ -1,5 +1,5 @@
 /**
- * Server-only: push validated opt-ins to Close CRM and/or Beehiiv.
+ * Server-only: push validated opt-ins to Close CRM, Kit and/or Beehiiv.
  * Configure with env vars (never commit real keys).
  */
 
@@ -9,6 +9,10 @@ type OptInPayload = {
   email: string;
   phone: string;
   phoneCountry?: string;
+  /** Offer funnel (/start) only. */
+  clinicName?: string;
+  adSpend?: string;
+  funnel?: "start";
 };
 
 function closeLeadDisplayName(firstName: string, lastName?: string): string {
@@ -18,9 +22,19 @@ function closeLeadDisplayName(firstName: string, lastName?: string): string {
   return parts.join(" ");
 }
 
-function closeOptInDescription(phoneCountry?: string): string {
-  return phoneCountry
-    ? `Phone country (ISO): ${phoneCountry}\nSource: clicks-on-command opt-in`
+function closeOptInDescription(data: OptInPayload): string {
+  if (data.funnel === "start") {
+    return [
+      "Source: clicksoncommand.com/start, $1K offer",
+      data.clinicName ? `Clinic: ${data.clinicName}` : null,
+      data.adSpend ? `Monthly ad spend: ${data.adSpend}` : null,
+      data.phoneCountry ? `Phone country (ISO): ${data.phoneCountry}` : null,
+    ]
+      .filter((line): line is string => Boolean(line))
+      .join("\n");
+  }
+  return data.phoneCountry
+    ? `Phone country (ISO): ${data.phoneCountry}\nSource: clicks-on-command opt-in`
     : "Source: clicks-on-command opt-in";
 }
 
@@ -88,7 +102,9 @@ export async function syncCloseLead(data: OptInPayload): Promise<void> {
   if (!apiKey) return;
 
   const displayName = closeLeadDisplayName(data.firstName, data.lastName);
-  const description = closeOptInDescription(data.phoneCountry);
+  const description = closeOptInDescription(data);
+  /** In Close a lead is the company: use the clinic's name when the form asked for it. */
+  const leadName = data.clinicName?.trim() || displayName;
   const headers = {
     Authorization: closeAuthHeader(apiKey),
     "Content-Type": "application/json",
@@ -103,7 +119,7 @@ export async function syncCloseLead(data: OptInPayload): Promise<void> {
         method: "PUT",
         headers,
         body: JSON.stringify({
-          name: displayName,
+          name: leadName,
           description,
           contacts: [
             {
@@ -132,7 +148,7 @@ export async function syncCloseLead(data: OptInPayload): Promise<void> {
     method: "POST",
     headers,
     body: JSON.stringify({
-      name: displayName,
+      name: leadName,
       contacts: [
         {
           name: displayName,
@@ -199,4 +215,81 @@ export async function syncBeehiivSubscription(
       text.slice(0, 500),
     );
   }
+}
+
+/**
+ * Kit tags in the "Clicks On Command Inc" Kit account (IDs are not secrets).
+ * 26925286 = "Website opt-in clicksoncommand.com (CLAUDE)", every site opt-in.
+ * 26925287 = "$1K offer call request /start (CLAUDE)", the /start offer funnel only.
+ * Override with env vars if the tags are ever recreated.
+ */
+const KIT_TAG_ID_OPTIN_DEFAULT = "26925286";
+const KIT_TAG_ID_START_DEFAULT = "26925287";
+
+function kitTagIds(funnel: OptInPayload["funnel"]): string[] {
+  const ids = [
+    process.env.KIT_TAG_ID_OPTIN?.trim() || KIT_TAG_ID_OPTIN_DEFAULT,
+    funnel === "start"
+      ? process.env.KIT_TAG_ID_START?.trim() || KIT_TAG_ID_START_DEFAULT
+      : undefined,
+  ];
+  return ids.filter((id): id is string => Boolean(id && /^\d+$/.test(id)));
+}
+
+/**
+ * Kit (formerly ConvertKit) API v4: `X-Kit-Api-Key` header.
+ * Creates the subscriber (or updates the first name if the email exists), then applies tags.
+ * Docs: https://developers.kit.com/api-reference/subscribers/create-a-subscriber
+ */
+export async function syncKitSubscriber(
+  data: Pick<OptInPayload, "firstName" | "email" | "funnel">,
+): Promise<void> {
+  const apiKey = process.env.KIT_API_KEY?.trim();
+  if (!apiKey) {
+    console.warn("[optin] Kit skipped: set KIT_API_KEY for production.");
+    return;
+  }
+
+  const headers = {
+    "X-Kit-Api-Key": apiKey,
+    "Content-Type": "application/json",
+  };
+
+  const res = await fetch("https://api.kit.com/v4/subscribers", {
+    method: "POST",
+    headers,
+    body: JSON.stringify({
+      email_address: data.email,
+      first_name: data.firstName,
+    }),
+  });
+
+  if (!res.ok) {
+    const text = await res.text().catch(() => "");
+    console.error("[optin] Kit error:", res.status, text.slice(0, 500));
+    return;
+  }
+
+  // Tagging needs the subscriber to exist, so it runs after the create call.
+  await Promise.allSettled(
+    kitTagIds(data.funnel).map(async (tagId) => {
+      const tagRes = await fetch(
+        `https://api.kit.com/v4/tags/${tagId}/subscribers`,
+        {
+          method: "POST",
+          headers,
+          body: JSON.stringify({ email_address: data.email }),
+        },
+      );
+      if (!tagRes.ok) {
+        const text = await tagRes.text().catch(() => "");
+        console.error(
+          "[optin] Kit tag error:",
+          tagId,
+          tagRes.status,
+          text.slice(0, 300),
+        );
+      }
+    }),
+  );
 }

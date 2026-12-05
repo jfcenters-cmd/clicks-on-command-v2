@@ -1,0 +1,251 @@
+"use client";
+
+import { useRef, useState } from "react";
+import { useRouter } from "next/navigation";
+import { storeBookingPrefill } from "@/lib/bookingPrefill";
+import { trackPixel } from "./pixel";
+
+export const AD_SPEND_OPTIONS = [
+  "Not running ads yet",
+  "Under $1,000",
+  "$1,000 to $2,000",
+  "Over $2,000",
+] as const;
+
+const labelStyle: React.CSSProperties = {
+  display: "flex",
+  flexDirection: "column",
+  gap: "6px",
+  fontWeight: 600,
+  fontSize: "15px",
+};
+
+const fieldStyle: React.CSSProperties = {
+  boxSizing: "border-box",
+  width: "100%",
+  minHeight: "48px",
+  padding: "12px 14px",
+  border: "1.5px solid #AEB8CB",
+  borderRadius: "8px",
+  background: "#FFFFFF",
+  color: "#14203A",
+  fontSize: "17px",
+  fontWeight: 400,
+};
+
+/** US numbers only: 10 digits, with or without a leading 1. Returns E.164 or null. */
+function toUsE164(raw: string): string | null {
+  let digits = raw.replace(/\D/g, "");
+  if (digits.length === 11 && digits.startsWith("1")) digits = digits.slice(1);
+  if (digits.length !== 10 || digits[0] === "0" || digits[0] === "1") return null;
+  return `+1${digits}`;
+}
+
+/** Step 1 of the offer funnel: saves the lead, then sends the visitor to pick a time. */
+export function StartForm() {
+  const router = useRouter();
+  const submitting = useRef(false);
+  const [name, setName] = useState("");
+  const [clinic, setClinic] = useState("");
+  const [email, setEmail] = useState("");
+  const [phone, setPhone] = useState("");
+  const [spend, setSpend] = useState<string>(AD_SPEND_OPTIONS[0]);
+  const [website, setWebsite] = useState("");
+  const [error, setError] = useState<string | null>(null);
+  const [pending, setPending] = useState(false);
+
+  async function onSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    if (submitting.current) return;
+    setError(null);
+
+    const fullName = name.trim().replace(/\s+/g, " ");
+    const clinicName = clinic.trim();
+    const cleanEmail = email.trim();
+    const e164 = toUsE164(phone);
+
+    if (!fullName) return setError("Enter your name.");
+    if (!clinicName) return setError("Enter your clinic name.");
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail))
+      return setError("Enter a valid email address.");
+    if (!e164) return setError("Enter a valid 10-digit mobile number.");
+
+    const [firstName, ...rest] = fullName.split(" ");
+    const lastName = rest.join(" ");
+
+    submitting.current = true;
+    setPending(true);
+    try {
+      const res = await fetch("/api/optin", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          firstName,
+          lastName,
+          email: cleanEmail,
+          phone: e164,
+          phoneCountry: "US",
+          clinicName,
+          adSpend: spend,
+          funnel: "start",
+          website,
+        }),
+      });
+      if (!res.ok) throw new Error(String(res.status));
+
+      trackPixel("Lead");
+      storeBookingPrefill({ name: fullName, email: cleanEmail });
+      router.push("/start/time");
+    } catch {
+      setError("That did not go through. Check your details and try again.");
+      submitting.current = false;
+      setPending(false);
+    }
+  }
+
+  return (
+    <form
+      onSubmit={onSubmit}
+      onInput={() => {
+        if (error) setError(null);
+      }}
+      noValidate
+      style={{
+        flex: "1.2 1 340px",
+        minWidth: "0",
+        boxSizing: "border-box",
+        background: "#FFFFFF",
+        border: "2px solid #14203A",
+        borderRadius: "10px",
+        boxShadow: "8px 8px 0 rgba(20, 32, 58, 0.12)",
+        padding: "24px",
+        display: "grid",
+        gridTemplateColumns: "repeat(auto-fit, minmax(min(220px, 100%), 1fr))",
+        gap: "16px",
+      }}
+    >
+      <label style={labelStyle}>
+        Your name
+        <input
+          type="text"
+          name="name"
+          autoComplete="name"
+          required
+          maxLength={200}
+          value={name}
+          onChange={(e) => setName(e.target.value)}
+          style={fieldStyle}
+        />
+      </label>
+      <label style={labelStyle}>
+        Clinic name
+        <input
+          type="text"
+          name="clinic"
+          autoComplete="organization"
+          required
+          maxLength={160}
+          value={clinic}
+          onChange={(e) => setClinic(e.target.value)}
+          style={fieldStyle}
+        />
+      </label>
+      <label style={labelStyle}>
+        Email
+        <input
+          type="email"
+          name="email"
+          autoComplete="email"
+          inputMode="email"
+          required
+          maxLength={254}
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+          style={fieldStyle}
+        />
+      </label>
+      <label style={labelStyle}>
+        Mobile phone
+        <input
+          type="tel"
+          name="phone"
+          autoComplete="tel"
+          inputMode="tel"
+          required
+          maxLength={24}
+          value={phone}
+          onChange={(e) => setPhone(e.target.value)}
+          style={fieldStyle}
+        />
+      </label>
+      <label style={{ ...labelStyle, gridColumn: "1 / -1" }}>
+        What do you spend on ads a month?
+        <select
+          name="spend"
+          value={spend}
+          onChange={(e) => setSpend(e.target.value)}
+          style={fieldStyle}
+        >
+          {AD_SPEND_OPTIONS.map((o) => (
+            <option key={o}>{o}</option>
+          ))}
+        </select>
+      </label>
+      {/* Honeypot: real visitors never see or fill this. */}
+      <input
+        type="text"
+        name="website"
+        tabIndex={-1}
+        autoComplete="off"
+        aria-hidden="true"
+        value={website}
+        onChange={(e) => setWebsite(e.target.value)}
+        style={{ position: "absolute", left: "-9999px", width: "1px", height: "1px", opacity: 0 }}
+      />
+      {error ? (
+        <p
+          role="alert"
+          style={{ gridColumn: "1 / -1", margin: "0", color: "#B3261E", fontWeight: 600, fontSize: "15px" }}
+        >
+          {error}
+        </p>
+      ) : null}
+      <button
+        type="submit"
+        disabled={pending}
+        style={{
+          gridColumn: "1 / -1",
+          display: "inline-flex",
+          alignItems: "center",
+          justifyContent: "center",
+          boxSizing: "border-box",
+          background: "#2446D8",
+          color: "#FFFFFF",
+          fontWeight: 700,
+          border: "0",
+          borderRadius: "8px",
+          fontSize: "19px",
+          lineHeight: 1.2,
+          padding: "18px 28px",
+          textAlign: "center",
+          cursor: pending ? "default" : "pointer",
+          opacity: pending ? 0.7 : 1,
+        }}
+      >
+        {pending ? "One moment…" : "Next: pick a time"}
+      </button>
+      <p
+        style={{
+          margin: 0,
+          fontSize: "13px",
+          lineHeight: 1.5,
+          color: "#5b6478",
+          textAlign: "center",
+        }}
+      >
+        We will contact you about your call and may email you tips for clinic
+        owners. Unsubscribe anytime.
+      </p>
+    </form>
+  );
+}
