@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { fetchOneEntry, getBuilderSearchParams } from "@builder.io/sdk-react-nextjs";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
@@ -6,6 +7,12 @@ import { BuilderHomeContent } from "@/components/builder/BuilderHomeContent";
 import { getBuilderApiKey, toBuilderQuery } from "@/lib/builder";
 
 export const revalidate = 60;
+
+/** The previous homepage, parked here as a backup while the offer page is the homepage. Not linked, not indexed. */
+export const metadata: Metadata = {
+  robots: { index: false, follow: false },
+  alternates: { canonical: "/classic" },
+};
 
 type HomePageProps = {
   searchParams: Promise<Record<string, string | string[] | undefined>>;

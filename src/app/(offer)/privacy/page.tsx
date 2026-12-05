@@ -28,7 +28,7 @@ export default function PrivacyPage() {
     <div style={{ fontFamily: "Barlow, 'Helvetica Neue', Arial, sans-serif", color: "#14203A", background: "#FFFFFF", fontSize: "17px", lineHeight: 1.5 }}>
       <header style={{ maxWidth: "760px", margin: "0 auto", boxSizing: "border-box", minHeight: "80px", padding: "16px 24px", display: "flex", gap: "12px", justifyContent: "space-between", alignItems: "center" }}>
         <span style={{ fontFamily: condensed, fontWeight: 700, textTransform: "uppercase", fontSize: "26px", lineHeight: 1, letterSpacing: "0.02em" }}>Clicks on Command</span>
-        <Link href="/start" style={{ fontWeight: 600, fontSize: "16px", padding: "12px 0", minHeight: "44px", boxSizing: "border-box", display: "inline-flex", alignItems: "center" }}>Back</Link>
+        <Link href="/" style={{ fontWeight: 600, fontSize: "16px", padding: "12px 0", minHeight: "44px", boxSizing: "border-box", display: "inline-flex", alignItems: "center" }}>Back</Link>
       </header>
       <main style={{ maxWidth: "760px", margin: "0 auto", padding: "28px 24px 80px", display: "flex", flexDirection: "column", gap: "28px" }}>
         <div style={{ display: "flex", flexDirection: "column", gap: "10px" }}>
