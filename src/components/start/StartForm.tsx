@@ -3,7 +3,7 @@
 import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { storeBookingPrefill } from "@/lib/bookingPrefill";
-import { trackPixel } from "./pixel";
+import { newEventId, trackPixel } from "./pixel";
 
 export const AD_SPEND_OPTIONS = [
   "Not running ads yet",
@@ -75,6 +75,7 @@ export function StartForm() {
 
     submitting.current = true;
     setPending(true);
+    const eventId = newEventId();
     try {
       const res = await fetch("/api/optin", {
         method: "POST",
@@ -89,11 +90,12 @@ export function StartForm() {
           adSpend: spend,
           funnel: "start",
           website,
+          eventId,
         }),
       });
       if (!res.ok) throw new Error(String(res.status));
 
-      trackPixel("Lead");
+      trackPixel("Lead", eventId);
       storeBookingPrefill({ name: fullName, email: cleanEmail });
       router.push("/start/time");
     } catch {
