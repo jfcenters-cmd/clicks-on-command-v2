@@ -4,6 +4,16 @@ import {
   syncCloseLead,
   syncKitSubscriber,
 } from "@/lib/optinDestinations";
+import {
+  MATCH_COOKIE_MAX_AGE_SECONDS,
+  MATCH_COOKIE_NAME,
+  MATCH_COOKIE_PATH,
+  browserContext,
+  hashUserData,
+  isValidEventId,
+  sendMetaConversion,
+  signMatchCookie,
+} from "@/lib/metaConversions";
 
 function isValidEmail(email: string): boolean {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
@@ -41,6 +51,8 @@ export async function POST(request: Request) {
         : "";
     const adSpend =
       typeof body.adSpend === "string" ? body.adSpend.trim().slice(0, 60) : "";
+    /** Same ID the browser pixel sends with its Lead event, so Meta counts the lead once. */
+    const eventId = isValidEventId(body.eventId) ? body.eventId : "";
 
     if (
       firstName.length < 1 ||
@@ -97,7 +109,31 @@ export async function POST(request: Request) {
       syncKitSubscriber({ firstName, email, ...(funnel ? { funnel } : {}) }),
     ]);
 
-    return NextResponse.json({ ok: true });
+    const response = NextResponse.json({ ok: true });
+
+    // Offer funnel only: server copy of the pixel's Lead event (Meta Conversions API).
+    if (funnel === "start" && eventId) {
+      const hashes = hashUserData({ email, phone, firstName, lastName });
+      await sendMetaConversion({
+        eventName: "Lead",
+        eventId,
+        hashes,
+        ...browserContext(request),
+      });
+      // Lets the booking step send its Schedule event for the same person. Hashes only.
+      const match = signMatchCookie(hashes);
+      if (match) {
+        response.cookies.set(MATCH_COOKIE_NAME, match, {
+          httpOnly: true,
+          secure: true,
+          sameSite: "lax",
+          path: MATCH_COOKIE_PATH,
+          maxAge: MATCH_COOKIE_MAX_AGE_SECONDS,
+        });
+      }
+    }
+
+    return response;
   } catch {
     return NextResponse.json({ error: "Bad request." }, { status: 400 });
   }

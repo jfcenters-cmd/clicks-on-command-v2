@@ -61,7 +61,7 @@ export default function PrivacyPage() {
             <li>Close, the customer record system where your form answers are stored.</li>
             <li>Kit, the email tool we use to send you emails. It stores your first name and email address.</li>
             <li>Calendly, which runs the booking calendar.</li>
-            <li>Meta (Facebook and Instagram), through a tracking pixel that records page visits, form submissions and booked calls so we can measure our ads.</li>
+            <li>Meta (Facebook and Instagram), through a tracking pixel and a matching server connection that record page visits, form submissions and booked calls so we can measure our ads. When you send the form or book a call, we also send Meta a scrambled (hashed) copy of your name, email and phone number so it can match the visit to an ad.</li>
             <li>Vercel, which hosts this site and counts page visits.</li>
           </ul>
         </section>
