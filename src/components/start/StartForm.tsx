@@ -41,10 +41,27 @@ function toUsE164(raw: string): string | null {
   return `+1${digits}`;
 }
 
+type StartFormProps = {
+  /** "card" is the boxed two-column form on the long page. "popup" is one column with no box, for the pop-up. */
+  layout?: "card" | "popup";
+  /** Text on the send button. */
+  submitLabel?: string;
+  /** Called once, the first time the visitor types in or changes any field. */
+  onStartTyping?: () => void;
+  /** Lets the pop-up put the cursor in the first field when it opens. */
+  firstFieldRef?: React.Ref<HTMLInputElement>;
+};
+
 /** Step 1 of the offer funnel: saves the lead, then sends the visitor to pick a time. */
-export function StartForm() {
+export function StartForm({
+  layout = "card",
+  submitLabel = "Next: pick a time",
+  onStartTyping,
+  firstFieldRef,
+}: StartFormProps = {}) {
   const router = useRouter();
   const submitting = useRef(false);
+  const startedTyping = useRef(false);
   const [name, setName] = useState("");
   const [clinic, setClinic] = useState("");
   const [email, setEmail] = useState("");
@@ -108,27 +125,37 @@ export function StartForm() {
   return (
     <form
       onSubmit={onSubmit}
-      onInput={() => {
+      onInput={(e) => {
         if (error) setError(null);
+        // The hidden spam-trap field does not count as a person typing.
+        if (!startedTyping.current && (e.target as HTMLElement).getAttribute("name") !== "website") {
+          startedTyping.current = true;
+          onStartTyping?.();
+        }
       }}
       noValidate
-      style={{
-        flex: "1.2 1 340px",
-        minWidth: "0",
-        boxSizing: "border-box",
-        background: "#FFFFFF",
-        border: "2px solid #14203A",
-        borderRadius: "10px",
-        boxShadow: "8px 8px 0 rgba(20, 32, 58, 0.12)",
-        padding: "24px",
-        display: "grid",
-        gridTemplateColumns: "repeat(auto-fit, minmax(min(220px, 100%), 1fr))",
-        gap: "16px",
-      }}
+      style={
+        layout === "popup"
+          ? { display: "grid", gridTemplateColumns: "minmax(0, 1fr)", gap: "12px" }
+          : {
+              flex: "1.2 1 340px",
+              minWidth: "0",
+              boxSizing: "border-box",
+              background: "#FFFFFF",
+              border: "2px solid #14203A",
+              borderRadius: "10px",
+              boxShadow: "8px 8px 0 rgba(20, 32, 58, 0.12)",
+              padding: "24px",
+              display: "grid",
+              gridTemplateColumns: "repeat(auto-fit, minmax(min(220px, 100%), 1fr))",
+              gap: "16px",
+            }
+      }
     >
       <label style={labelStyle}>
         Your name
         <input
+          ref={firstFieldRef}
           type="text"
           name="name"
           autoComplete="name"
@@ -234,7 +261,7 @@ export function StartForm() {
           opacity: pending ? 0.7 : 1,
         }}
       >
-        {pending ? "One moment…" : "Next: pick a time"}
+        {pending ? "One moment…" : submitLabel}
       </button>
       <p
         style={{
