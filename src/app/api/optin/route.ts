@@ -51,6 +51,9 @@ export async function POST(request: Request) {
         : "";
     const adSpend =
       typeof body.adSpend === "string" ? body.adSpend.trim().slice(0, 60) : "";
+    /** Offer pop-up: the yes or no answer to "Do you currently have a body contouring service?" */
+    const hasService =
+      body.hasService === "yes" || body.hasService === "no" ? body.hasService : "";
     /** Same ID the browser pixel sends with its Lead event, so Meta counts the lead once. */
     const eventId = isValidEventId(body.eventId) ? body.eventId : "";
 
@@ -79,6 +82,7 @@ export async function POST(request: Request) {
       ...(phoneCountry ? { phoneCountry } : {}),
       ...(clinicName ? { clinicName } : {}),
       ...(adSpend ? { adSpend } : {}),
+      ...(hasService ? { hasService } : {}),
       source: funnel === "start" ? "clicks-on-command-start" : "clicks-on-command",
       submittedAt: new Date().toISOString(),
     };
@@ -99,6 +103,7 @@ export async function POST(request: Request) {
         ...(phoneCountry ? { phoneCountry } : {}),
         ...(clinicName ? { clinicName } : {}),
         ...(adSpend ? { adSpend } : {}),
+        ...(hasService ? { hasService } : {}),
         ...(funnel ? { funnel } : {}),
       }),
       // A call request is not a newsletter signup: the offer funnel skips Beehiiv.

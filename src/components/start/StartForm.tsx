@@ -41,7 +41,15 @@ function toUsE164(raw: string): string | null {
   return `+1${digits}`;
 }
 
+/** The yes or no question the Facebook lead form asks first. Same words. */
+export const SERVICE_QUESTION = "Do you currently have a body contouring service?";
+
 type StartFormProps = {
+  /**
+   * "full" is the long page's form: name, clinic, email, phone, ad spend.
+   * "match" asks what the Facebook lead form asks, in the same order: the yes or no question, then email, full name, phone.
+   */
+  fields?: "full" | "match";
   /** "card" is the boxed two-column form on the long page. "popup" is one column with no box, for the pop-up. */
   layout?: "card" | "popup";
   /** Text on the send button. */
@@ -54,6 +62,7 @@ type StartFormProps = {
 
 /** Step 1 of the offer funnel: saves the lead, then sends the visitor to pick a time. */
 export function StartForm({
+  fields = "full",
   layout = "card",
   submitLabel = "Next: pick a time",
   onStartTyping,
@@ -67,7 +76,9 @@ export function StartForm({
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
   const [spend, setSpend] = useState<string>(AD_SPEND_OPTIONS[0]);
+  const [hasService, setHasService] = useState<"" | "yes" | "no">("");
   const [website, setWebsite] = useState("");
+  const match = fields === "match";
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
 
@@ -81,10 +92,18 @@ export function StartForm({
     const cleanEmail = email.trim();
     const e164 = toUsE164(phone);
 
-    if (!fullName) return setError("Enter your name.");
-    if (!clinicName) return setError("Enter your clinic name.");
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail))
-      return setError("Enter a valid email address.");
+    if (match && !hasService) return setError("Choose yes or no.");
+    if (match) {
+      // Same order as the fields on screen: email, full name, phone.
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail))
+        return setError("Enter a valid email address.");
+      if (!fullName) return setError("Enter your full name.");
+    } else {
+      if (!fullName) return setError("Enter your name.");
+      if (!clinicName) return setError("Enter your clinic name.");
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail))
+        return setError("Enter a valid email address.");
+    }
     if (!e164) return setError("Enter a valid 10-digit mobile number.");
 
     const [firstName, ...rest] = fullName.split(" ");
@@ -103,8 +122,7 @@ export function StartForm({
           email: cleanEmail,
           phone: e164,
           phoneCountry: "US",
-          clinicName,
-          adSpend: spend,
+          ...(match ? { hasService } : { clinicName, adSpend: spend }),
           funnel: "start",
           website,
           eventId,
@@ -152,36 +170,84 @@ export function StartForm({
             }
       }
     >
-      <label style={labelStyle}>
-        Your name
-        <input
-          ref={firstFieldRef}
-          type="text"
-          name="name"
-          autoComplete="name"
-          required
-          maxLength={200}
-          value={name}
-          onChange={(e) => setName(e.target.value)}
-          style={fieldStyle}
-        />
-      </label>
-      <label style={labelStyle}>
-        Clinic name
-        <input
-          type="text"
-          name="clinic"
-          autoComplete="organization"
-          required
-          maxLength={160}
-          value={clinic}
-          onChange={(e) => setClinic(e.target.value)}
-          style={fieldStyle}
-        />
-      </label>
+      {match ? (
+        <fieldset style={{ border: 0, margin: 0, padding: 0, minWidth: 0 }}>
+          <legend style={{ padding: 0, marginBottom: "8px", fontWeight: 600, fontSize: "15px", lineHeight: 1.35 }}>
+            {SERVICE_QUESTION}
+          </legend>
+          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "10px" }}>
+            {(["yes", "no"] as const).map((answer) => {
+              const picked = hasService === answer;
+              return (
+                <label
+                  key={answer}
+                  style={{
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    gap: "8px",
+                    boxSizing: "border-box",
+                    minHeight: "48px",
+                    padding: "10px 14px",
+                    border: picked ? "2px solid #2446D8" : "1.5px solid #AEB8CB",
+                    borderRadius: "8px",
+                    background: picked ? "#EEF2FF" : "#FFFFFF",
+                    color: "#14203A",
+                    fontSize: "17px",
+                    fontWeight: 600,
+                    cursor: "pointer",
+                  }}
+                >
+                  <input
+                    type="radio"
+                    name="hasService"
+                    value={answer}
+                    checked={picked}
+                    onChange={() => setHasService(answer)}
+                    style={{ width: "18px", height: "18px", margin: 0, accentColor: "#2446D8" }}
+                  />
+                  {answer === "yes" ? "Yes" : "No"}
+                </label>
+              );
+            })}
+          </div>
+        </fieldset>
+      ) : null}
+      {match ? null : (
+        <label style={labelStyle}>
+          Your name
+          <input
+            ref={firstFieldRef}
+            type="text"
+            name="name"
+            autoComplete="name"
+            required
+            maxLength={200}
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            style={fieldStyle}
+          />
+        </label>
+      )}
+      {match ? null : (
+        <label style={labelStyle}>
+          Clinic name
+          <input
+            type="text"
+            name="clinic"
+            autoComplete="organization"
+            required
+            maxLength={160}
+            value={clinic}
+            onChange={(e) => setClinic(e.target.value)}
+            style={fieldStyle}
+          />
+        </label>
+      )}
       <label style={labelStyle}>
         Email
         <input
+          ref={match ? firstFieldRef : undefined}
           type="email"
           name="email"
           autoComplete="email"
@@ -193,8 +259,23 @@ export function StartForm({
           style={fieldStyle}
         />
       </label>
+      {match ? (
+        <label style={labelStyle}>
+          Full name
+          <input
+            type="text"
+            name="name"
+            autoComplete="name"
+            required
+            maxLength={200}
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            style={fieldStyle}
+          />
+        </label>
+      ) : null}
       <label style={labelStyle}>
-        Mobile phone
+        {match ? "Phone number" : "Mobile phone"}
         <input
           type="tel"
           name="phone"
@@ -207,19 +288,21 @@ export function StartForm({
           style={fieldStyle}
         />
       </label>
-      <label style={{ ...labelStyle, gridColumn: "1 / -1" }}>
-        What do you spend on ads a month?
-        <select
-          name="spend"
-          value={spend}
-          onChange={(e) => setSpend(e.target.value)}
-          style={fieldStyle}
-        >
-          {AD_SPEND_OPTIONS.map((o) => (
-            <option key={o}>{o}</option>
-          ))}
-        </select>
-      </label>
+      {match ? null : (
+        <label style={{ ...labelStyle, gridColumn: "1 / -1" }}>
+          What do you spend on ads a month?
+          <select
+            name="spend"
+            value={spend}
+            onChange={(e) => setSpend(e.target.value)}
+            style={fieldStyle}
+          >
+            {AD_SPEND_OPTIONS.map((o) => (
+              <option key={o}>{o}</option>
+            ))}
+          </select>
+        </label>
+      )}
       {/* Honeypot: real visitors never see or fill this. */}
       <input
         type="text"

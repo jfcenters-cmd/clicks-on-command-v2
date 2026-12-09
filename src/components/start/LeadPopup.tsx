@@ -11,7 +11,6 @@ import { trackFunnelStep } from "./pixel";
  */
 export function LeadPopup() {
   const dialogRef = useRef<HTMLDialogElement>(null);
-  const firstFieldRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     const open = () => {
@@ -19,8 +18,7 @@ export function LeadPopup() {
       if (!dialog || dialog.open) return;
       dialog.showModal();
       trackFunnelStep("FormOpen");
-      // Phones: do not pop the keyboard over the form before the visitor has seen it.
-      if (window.matchMedia("(min-width: 700px)").matches) firstFieldRef.current?.focus();
+      // The yes or no question comes first, so the cursor is not put in a text field.
     };
     window.addEventListener(OPEN_FORM_EVENT, open);
     return () => window.removeEventListener(OPEN_FORM_EVENT, open);
@@ -51,12 +49,12 @@ export function LeadPopup() {
         <h2 id="sp-dialog-title" className="sp-dialog-title">
           Claim up to $1,000 in ad spend
         </h2>
-        <p className="sp-dialog-sub">Tell us where to reach you. Then pick a time for a 15-minute call.</p>
+        <p className="sp-dialog-sub">One question, then where to reach you. Then pick a time for a 15-minute call.</p>
         <StartForm
+          fields="match"
           layout="popup"
           submitLabel="Next: pick my call time"
           onStartTyping={() => trackFunnelStep("FormStart")}
-          firstFieldRef={firstFieldRef}
         />
       </div>
     </dialog>

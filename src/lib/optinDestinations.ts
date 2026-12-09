@@ -12,6 +12,8 @@ type OptInPayload = {
   /** Offer funnel (/start) only. */
   clinicName?: string;
   adSpend?: string;
+  /** Offer pop-up: answer to "Do you currently have a body contouring service?" */
+  hasService?: "yes" | "no";
   funnel?: "start";
 };
 
@@ -26,6 +28,9 @@ function closeOptInDescription(data: OptInPayload): string {
   if (data.funnel === "start") {
     return [
       "Source: clicksoncommand.com/start, $1K offer",
+      data.hasService
+        ? `Has a body contouring service: ${data.hasService === "yes" ? "Yes" : "No"}`
+        : null,
       data.clinicName ? `Clinic: ${data.clinicName}` : null,
       data.adSpend ? `Monthly ad spend: ${data.adSpend}` : null,
       data.phoneCountry ? `Phone country (ISO): ${data.phoneCountry}` : null,
