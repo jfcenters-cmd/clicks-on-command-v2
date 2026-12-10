@@ -33,7 +33,7 @@ export default function PrivacyPage() {
       <main style={{ maxWidth: "760px", margin: "0 auto", padding: "28px 24px 80px", display: "flex", flexDirection: "column", gap: "28px" }}>
         <div style={{ display: "flex", flexDirection: "column", gap: "10px" }}>
           <h1 style={{ margin: "0", fontFamily: condensed, fontWeight: 700, textTransform: "uppercase", fontSize: "clamp(40px, 6vw, 60px)", lineHeight: 0.95, letterSpacing: "0.005em" }}>Privacy policy</h1>
-          <p style={{ ...p, fontSize: "15px", color: "#5B6880" }}>Last updated December 10, 2026. Clicks On Command, LLC.</p>
+          <p style={{ ...p, fontSize: "15px", color: "#5B6880" }}>Last updated December 10, 2026. Clicks On Command Inc.</p>
         </div>
 
         <section style={{ display: "flex", flexDirection: "column", gap: "10px" }}>

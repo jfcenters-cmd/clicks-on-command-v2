@@ -33,12 +33,12 @@ export default function TermsPage() {
       <main style={{ maxWidth: "760px", margin: "0 auto", padding: "28px 24px 80px", display: "flex", flexDirection: "column", gap: "28px" }}>
         <div style={{ display: "flex", flexDirection: "column", gap: "10px" }}>
           <h1 style={{ margin: "0", fontFamily: condensed, fontWeight: 700, textTransform: "uppercase", fontSize: "clamp(40px, 6vw, 60px)", lineHeight: 0.95, letterSpacing: "0.005em" }}>Terms</h1>
-          <p style={{ ...p, fontSize: "15px", color: "#5B6880" }}>Last updated December 10, 2026. Clicks On Command, LLC.</p>
+          <p style={{ ...p, fontSize: "15px", color: "#5B6880" }}>Last updated December 10, 2026. Clicks On Command Inc.</p>
         </div>
 
         <section style={{ display: "flex", flexDirection: "column", gap: "10px" }}>
           <h2 style={h2}>Who we are</h2>
-          <p style={p}>This site is run by Clicks On Command, LLC, a marketing agency for clinics. By using this site or sending us a form, you agree to these terms.</p>
+          <p style={p}>This site is run by Clicks On Command Inc, a marketing agency for clinics. By using this site or sending us a form, you agree to these terms.</p>
         </section>
 
         <section style={{ display: "flex", flexDirection: "column", gap: "10px" }}>

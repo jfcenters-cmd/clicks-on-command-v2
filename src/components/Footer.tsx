@@ -21,7 +21,7 @@ export function Footer() {
 
         <div className="flex flex-col items-start justify-between gap-3 border-t border-white/[0.06] pt-5 text-[12px] text-foreground/40 md:flex-row md:items-center md:gap-4 md:pt-6">
           <span className="font-mono uppercase tracking-[0.18em]">
-            © {new Date().getFullYear()} Clicks On Command, LLC
+            © {new Date().getFullYear()} Clicks On Command Inc
           </span>
           <div className="flex items-center gap-6">
             <a href="/classic#partner" className="transition-colors hover:text-foreground/70">

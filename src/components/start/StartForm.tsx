@@ -349,7 +349,7 @@ export function StartForm({
             style={consentBoxStyle}
           />
           <span>
-            Text me about my call. I agree to get text messages from Clicks On Command, LLC about my
+            Text me about my call. I agree to get text messages from Clicks On Command Inc about my
             call request, such as call confirmations and reminders. Message frequency varies. Message
             and data rates may apply. Reply STOP to opt out, HELP for help.
           </span>
@@ -363,7 +363,7 @@ export function StartForm({
             style={consentBoxStyle}
           />
           <span>
-            Text me offers. I agree to get marketing text messages from Clicks On Command, LLC, such
+            Text me offers. I agree to get marketing text messages from Clicks On Command Inc, such
             as offers and tips for clinic owners. Message frequency varies. Message and data rates
             may apply. Reply STOP to opt out, HELP for help. Consent is not a condition of purchase.
           </span>
