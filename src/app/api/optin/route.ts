@@ -54,6 +54,9 @@ export async function POST(request: Request) {
     /** Offer pop-up: the yes or no answer to "Do you currently have a body contouring service?" */
     const hasService =
       body.hasService === "yes" || body.hasService === "no" ? body.hasService : "";
+    /** Text message consent boxes on the offer form. Only a real `true` counts as a yes. */
+    const smsCare = body.smsCare === true;
+    const smsPromo = body.smsPromo === true;
     /** Same ID the browser pixel sends with its Lead event, so Meta counts the lead once. */
     const eventId = isValidEventId(body.eventId) ? body.eventId : "";
 
@@ -83,6 +86,7 @@ export async function POST(request: Request) {
       ...(clinicName ? { clinicName } : {}),
       ...(adSpend ? { adSpend } : {}),
       ...(hasService ? { hasService } : {}),
+      ...(funnel === "start" ? { smsCare, smsPromo } : {}),
       source: funnel === "start" ? "clicks-on-command-start" : "clicks-on-command",
       submittedAt: new Date().toISOString(),
     };
@@ -104,7 +108,7 @@ export async function POST(request: Request) {
         ...(clinicName ? { clinicName } : {}),
         ...(adSpend ? { adSpend } : {}),
         ...(hasService ? { hasService } : {}),
-        ...(funnel ? { funnel } : {}),
+        ...(funnel ? { funnel, smsCare, smsPromo } : {}),
       }),
       // A call request is not a newsletter signup: the offer funnel skips Beehiiv.
       funnel === "start"
@@ -118,7 +122,9 @@ export async function POST(request: Request) {
 
     // Offer funnel only: server copy of the pixel's Lead event (Meta Conversions API).
     if (funnel === "start" && eventId) {
-      const hashes = hashUserData({ email, phone, firstName, lastName });
+      // The phone number is left out on purpose: the privacy policy says mobile numbers are not
+      // shared with third parties. Meta matches on the hashed email and name.
+      const hashes = hashUserData({ email, firstName, lastName });
       await sendMetaConversion({
         eventName: "Lead",
         eventId,

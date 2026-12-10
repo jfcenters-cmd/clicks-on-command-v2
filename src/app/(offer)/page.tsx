@@ -141,7 +141,10 @@ export default function OfferPage() {
       <footer className="sp-footer">
         <div className="sp-wrap sp-footer-row">
           <span className="sp-brand sp-brand-small">Clicks on Command</span>
-          <Link href="/privacy">Privacy policy</Link>
+          <span style={{ display: "inline-flex", gap: "16px" }}>
+            <Link href="/terms">Terms</Link>
+            <Link href="/privacy">Privacy policy</Link>
+          </span>
         </div>
       </footer>
 
