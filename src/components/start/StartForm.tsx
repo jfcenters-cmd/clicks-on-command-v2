@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { storeBookingPrefill } from "@/lib/bookingPrefill";
 import { newEventId, trackPixel } from "./pixel";
@@ -31,6 +32,25 @@ const fieldStyle: React.CSSProperties = {
   color: "#14203A",
   fontSize: "17px",
   fontWeight: 400,
+};
+
+const consentStyle: React.CSSProperties = {
+  display: "flex",
+  alignItems: "flex-start",
+  gap: "10px",
+  fontSize: "13px",
+  lineHeight: 1.45,
+  fontWeight: 400,
+  color: "#38445E",
+  cursor: "pointer",
+};
+
+const consentBoxStyle: React.CSSProperties = {
+  flex: "0 0 auto",
+  width: "20px",
+  height: "20px",
+  margin: "1px 0 0",
+  accentColor: "#2446D8",
 };
 
 /** US numbers only: 10 digits, with or without a leading 1. Returns E.164 or null. */
@@ -78,6 +98,9 @@ export function StartForm({
   const [spend, setSpend] = useState<string>(AD_SPEND_OPTIONS[0]);
   const [hasService, setHasService] = useState<"" | "yes" | "no">("");
   const [website, setWebsite] = useState("");
+  /** Text message consent. Both start unticked and neither is required. */
+  const [smsCare, setSmsCare] = useState(false);
+  const [smsPromo, setSmsPromo] = useState(false);
   const match = fields === "match";
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
@@ -124,6 +147,8 @@ export function StartForm({
           phoneCountry: "US",
           ...(match ? { hasService } : { clinicName, adSpend: spend }),
           funnel: "start",
+          smsCare,
+          smsPromo,
           website,
           eventId,
         }),
@@ -314,6 +339,40 @@ export function StartForm({
         onChange={(e) => setWebsite(e.target.value)}
         style={{ position: "absolute", left: "-9999px", width: "1px", height: "1px", opacity: 0 }}
       />
+      <div style={{ gridColumn: "1 / -1", display: "flex", flexDirection: "column", gap: "10px" }}>
+        <label style={consentStyle}>
+          <input
+            type="checkbox"
+            name="smsCare"
+            checked={smsCare}
+            onChange={(e) => setSmsCare(e.target.checked)}
+            style={consentBoxStyle}
+          />
+          <span>
+            Text me about my call. I agree to get text messages from Clicks On Command, LLC about my
+            call request, such as call confirmations and reminders. Message frequency varies. Message
+            and data rates may apply. Reply STOP to opt out, HELP for help.
+          </span>
+        </label>
+        <label style={consentStyle}>
+          <input
+            type="checkbox"
+            name="smsPromo"
+            checked={smsPromo}
+            onChange={(e) => setSmsPromo(e.target.checked)}
+            style={consentBoxStyle}
+          />
+          <span>
+            Text me offers. I agree to get marketing text messages from Clicks On Command, LLC, such
+            as offers and tips for clinic owners. Message frequency varies. Message and data rates
+            may apply. Reply STOP to opt out, HELP for help. Consent is not a condition of purchase.
+          </span>
+        </label>
+        <p style={{ margin: 0, fontSize: "13px", lineHeight: 1.45, color: "#5b6478" }}>
+          Both boxes are optional. See our <Link href="/terms">Terms</Link> and{" "}
+          <Link href="/privacy">Privacy policy</Link>.
+        </p>
+      </div>
       {error ? (
         <p
           role="alert"
@@ -355,8 +414,8 @@ export function StartForm({
           textAlign: "center",
         }}
       >
-        We will contact you about your call and may email you tips for clinic
-        owners. Unsubscribe anytime.
+        We will call or email you about your call and may email you tips for clinic
+        owners. Unsubscribe anytime. We only text you if you tick a box above.
       </p>
     </form>
   );

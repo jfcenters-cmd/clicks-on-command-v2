@@ -15,6 +15,9 @@ type OptInPayload = {
   /** Offer pop-up: answer to "Do you currently have a body contouring service?" */
   hasService?: "yes" | "no";
   funnel?: "start";
+  /** Text message consent boxes on the offer form (offer funnel only). */
+  smsCare?: boolean;
+  smsPromo?: boolean;
 };
 
 function closeLeadDisplayName(firstName: string, lastName?: string): string {
@@ -34,6 +37,8 @@ function closeOptInDescription(data: OptInPayload): string {
       data.clinicName ? `Clinic: ${data.clinicName}` : null,
       data.adSpend ? `Monthly ad spend: ${data.adSpend}` : null,
       data.phoneCountry ? `Phone country (ISO): ${data.phoneCountry}` : null,
+      `Text consent, call messages: ${data.smsCare ? "YES" : "No"}`,
+      `Text consent, marketing: ${data.smsPromo ? "YES" : "No"}`,
     ]
       .filter((line): line is string => Boolean(line))
       .join("\n");
